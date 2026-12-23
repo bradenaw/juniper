@@ -88,3 +88,25 @@ func TestJitterTicker(t *testing.T) {
 		check()
 	}
 }
+
+func TestJitterTickerZeroJitter(t *testing.T) {
+	d := 5 * time.Millisecond
+	start := time.Now()
+	ticker := NewJitterTicker(d, 0)
+	defer ticker.Stop()
+
+	<-ticker.C
+	if elapsed := time.Since(start); elapsed < d {
+		t.Fatalf("tick was %s, expected at least %s", elapsed, d)
+	}
+}
+
+func TestJitterTickerStopTwice(t *testing.T) {
+	ticker := NewJitterTicker(5*time.Millisecond, time.Millisecond)
+	ticker.Stop()
+	ticker.Stop()
+
+	ticker.Reset(5*time.Millisecond, time.Millisecond)
+	<-ticker.C
+	ticker.Stop()
+}
