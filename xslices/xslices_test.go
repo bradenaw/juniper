@@ -51,3 +51,22 @@ func FuzzRemoveUnordered(f *testing.F) {
 		require2.ElementsMatch(t, expected, actual)
 	})
 }
+
+func FuzzRuns(f *testing.F) {
+	f.Add([]byte{})
+	f.Add([]byte{1})
+	f.Add([]byte{1, 2})
+	f.Add([]byte{1, 1, 2, 3, 3})
+	f.Fuzz(func(t *testing.T, b []byte) {
+		runs := Runs(b, func(x, y byte) bool { return x == y })
+		t.Logf("in:  %#v", b)
+		t.Logf("out: %#v", runs)
+
+		require2.SlicesEqual(t, b, Join(runs...))
+		for i, run := range runs {
+			require2.True(t, len(run) > 0)
+			require2.True(t, All(run, func(x byte) bool { return x == run[0] }))
+			require2.True(t, i == 0 || runs[i-1][0] != run[0])
+		}
+	})
+}

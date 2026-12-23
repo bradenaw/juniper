@@ -197,17 +197,13 @@ func Reverse[T any](s []T) {
 func Runs[T any](s []T, same func(a, b T) bool) [][]T {
 	var runs [][]T
 	start := 0
-	end := 0
 	for i := 1; i < len(s); i++ {
-		if same(s[i-1], s[i]) {
-			end = i + 1
-		} else {
-			runs = append(runs, s[start:end])
+		if !same(s[i-1], s[i]) {
+			runs = append(runs, s[start:i])
 			start = i
-			end = i + 1
 		}
 	}
-	if end > 0 {
+	if len(s) > 0 {
 		runs = append(runs, s[start:])
 	}
 	return runs
