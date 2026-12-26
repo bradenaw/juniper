@@ -266,3 +266,22 @@ func collectWithRetries[T any](s Stream[T]) []T {
 		out = append(out, item)
 	}
 }
+
+func TestLast(t *testing.T) {
+	ctx := context.Background()
+	for streamLen := 0; streamLen < 6; streamLen++ {
+		for n := 0; n < 8; n++ {
+			x := iterator.Collect(iterator.Counter(streamLen))
+			expected := x
+			if n < len(x) {
+				expected = x[len(x)-n:]
+			}
+			got, err := Last(ctx, FromIterator(iterator.Slice(x)), n)
+			require2.NoError(t, err)
+			if len(expected) == 0 && len(got) == 0 {
+				continue
+			}
+			require2.DeepEqual(t, expected, got)
+		}
+	}
+}
