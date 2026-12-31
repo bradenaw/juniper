@@ -168,6 +168,30 @@ func TestBatch(t *testing.T) {
 	require2.NoError(t, err)
 }
 
+func TestPipeBufferedItemsSurviveClose(t *testing.T) {
+	ctx := context.Background()
+	for i := 0; i < 100; i++ {
+		sender, receiver := Pipe[int](10)
+		for j := 0; j < 5; j++ {
+			require2.NoError(t, sender.Send(ctx, j))
+		}
+		sender.Close(nil)
+		got, err := Collect(ctx, receiver)
+		require2.NoError(t, err)
+		require2.True(t, xslices.Equal(got, []int{0, 1, 2, 3, 4}))
+	}
+
+	sender, receiver := Pipe[int](10)
+	require2.NoError(t, sender.Send(ctx, 1))
+	sender.Close(intError(7))
+	item, err := receiver.Next(ctx)
+	require2.NoError(t, err)
+	require2.Equal(t, 1, item)
+	_, err = receiver.Next(ctx)
+	require2.ErrorIs(t, err, intError(7))
+	receiver.Close()
+}
+
 func TestPipeConcurrentSend(t *testing.T) {
 	ctx := context.Background()
 	sender, receiver := Pipe[int](0)
